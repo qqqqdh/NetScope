@@ -5,6 +5,17 @@
 실시간 네트워크 트래픽 분석기. 패킷을 수집해 프로토콜별 통신량, IP 연결 관계, 이상 트래픽을 실시간으로 시각화한다.
 설계: [DESIGN.md](DESIGN.md) (v3.1)
 
+## 프로세스 매핑 비용은 얼마나 줄었나
+
+Windows 루프백에 초당 UDP 패킷 2만 개를 보내고, 단계별로 프로세스 매핑을 껐을 때와 켰을 때의 캡처량을 비교했습니다. 프로세스 55개의 이름과 생성 시각을 매초 다시 조회하던 부분에 PID별 캐시를 적용하자 한 번의 갱신 시간이 **약 200ms에서 3ms**로 줄었습니다. [실험 조건과 결과](https://github.com/qqqqdh/NetScope/blob/aee8ffa79cf598d9b32fe0372973da8f245086c9/bench/results/RESULTS.md#L141-L161)
+
+| 10초 측정 | 매핑 끔 | 매핑 켬 | 캡처량 감소 | 캡처한 패킷의 매핑 성공률 |
+| --- | ---: | ---: | ---: | ---: |
+| [초기 구현](https://github.com/qqqqdh/NetScope/blob/aee8ffa79cf598d9b32fe0372973da8f245086c9/bench/results/live_loopback.csv) | 123,372개 | 79,552개 | 약 35% | 97.2% |
+| [캐시 적용 후 첫 측정](https://github.com/qqqqdh/NetScope/blob/aee8ffa79cf598d9b32fe0372973da8f245086c9/bench/results/live_loopback_cached.csv) | 119,620개 | 117,269개 | 약 2% | 95.8% |
+
+매핑을 꺼도 Python 캡처 수신 루프가 병목이어서 송신한 패킷을 전부 잡지는 못했습니다. 캐시 적용 후 두 차례의 루프백 측정에서 매핑 성공률은 96~97%였고, 실제 Wi-Fi에서는 39~53%였습니다. [측정 범위와 남은 과제](https://github.com/qqqqdh/NetScope/blob/aee8ffa79cf598d9b32fe0372973da8f245086c9/bench/results/RESULTS.md#L145-L161)
+
 ## 설치
 
 Python 3.11 이상 (검증: 3.12, 3.13 / Windows, Ubuntu).
