@@ -93,6 +93,17 @@ python -m netscope --mode live --iface "Wi-Fi" --bpf "ip"         # 실제 캡�
 - 캡처 소켓에서 원시 바이트를 받아 빠른 파서로 처리한다(`--live-parser fast`, 기본). 같은 부하에서 NIC 카운터 대비
   캡처율이 빠른 파서 **100%**, Scapy 분해 경로(`--live-parser scapy`) **81.9%** 였다(`bench/results/live_capture.txt`).
 
+### 실시간 캡처에서 패킷이 누락될 때
+
+| 지표 | 패킷이 누락된 위치 |
+| --- | --- |
+| `capture_drop` | 캡처 드라이버나 네트워크 인터페이스에서 누락된 패킷이다. 기본 빠른 파서는 약 1초마다 드라이버 통계를 읽어 두 누적 카운터의 합이 증가한 만큼 기록한다. |
+| `queue_drop` | NetScope가 패킷을 받았지만 분석 대기 큐가 가득 차서 넣지 못한 경우다. |
+
+예를 들어 `queue_drop`이 0이어도 `capture_drop`이 증가하면 분석 큐에 도달하기 전에 패킷이 누락된 것이다. Linux 기본 소켓처럼 `pcap_stats`를 읽을 수 없는 환경에서는 `capture_drop`이 0이어도 캡처 단계의 손실 여부를 판단할 수 없다.
+
+[캡처 통계 수집](netscope/sources/live.py) · [단계별 손실 집계](netscope/pipeline.py)
+
 ### 오프라인 분석
 
 ```bash
@@ -145,7 +156,7 @@ MIT
 | `sources/sim.py` | 결정적 시뮬레이터 + 정답 라벨 |
 | `sources/fastparse.py` | struct 기반 프레임 파서, pcap/pcapng 리더 |
 | `sources/pcap.py` | PCAP 읽기·기록, 독립 집계기 |
-| `sources/live.py` | 실제 캡처 (Scapy AsyncSniffer) |
+| `sources/live.py` | 실시간 캡처와 드라이버 통계 수집. 기본은 빠른 파서, 선택 시 Scapy AsyncSniffer |
 | `sources/realtime.py` | 배속 재생 소스 (시뮬레이터·PCAP 공용) |
 | `replay.py` | PCAP 오프라인 분석 CLI |
 | `evaluate.py` | Precision/Recall, Wilson 신뢰구간 |
