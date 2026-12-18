@@ -2,10 +2,13 @@
 
 [![test](https://github.com/qqqqdh/NetScope/actions/workflows/test.yml/badge.svg)](https://github.com/qqqqdh/NetScope/actions/workflows/test.yml)
 
-실시간 네트워크 트래픽 분석기. 패킷을 수집해 프로토콜별 통신량, IP 연결 관계, 이상 트래픽을 실시간으로 시각화한다.
+네트워크 트래픽을 수집하거나 저장한 PCAP 파일을 재생해 프로토콜별 통신량과 IP 연결 관계를 확인합니다.
+
+[설치](#설치) · [프로그램별 통신량](#프로그램별-통신량과-기록-보기) · [오프라인 분석](#오프라인-분석) · [벤치마크](#벤치마크)
+
 설계: [DESIGN.md](DESIGN.md) (v3.1)
 
-## 프로세스 매핑 비용은 얼마나 줄었나
+## Windows에서 프로세스 매핑 비용 측정
 
 Windows 루프백에 초당 UDP 패킷 2만 개를 보내고, 단계별로 프로세스 매핑을 껐을 때와 켰을 때의 캡처량을 비교했습니다. 프로세스 55개의 이름과 생성 시각을 매초 다시 조회하던 부분에 PID별 캐시를 적용하자 한 번의 갱신 시간이 **약 200ms에서 3ms**로 줄었습니다. [실험 조건과 결과](https://github.com/qqqqdh/NetScope/blob/aee8ffa79cf598d9b32fe0372973da8f245086c9/bench/results/RESULTS.md#L141-L161)
 
